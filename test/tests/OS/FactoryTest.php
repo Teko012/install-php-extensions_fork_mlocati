@@ -289,6 +289,8 @@ final class FactoryTest extends TestCase
             [OS\Wolfi::class, '20230201', 20230201],
             [OS\Wolfi::class, '2023-02-01', null],
             [OS\Chainguard::class, '20230214', 20230214],
+            [OS\DockerHardenedImages::class, '13', 13],
+            [OS\DockerHardenedImages::class, '13.1', null],
         ];
     }
 
@@ -411,6 +413,18 @@ final class FactoryTest extends TestCase
             [
                 "ID=debian\nVERSION=8.1 (trixie)",
                 'defines an invalid VERSION for Debian',
+            ],
+            [
+                "ID=dhi\nVERSION_ID=13\nVERSION_CODENAME=trixie",
+                'defines ID=dhi without ID_LIKE=debian',
+            ],
+            [
+                "ID=dhi\nID_LIKE=ubuntu\nVERSION_ID=13\nVERSION_CODENAME=trixie",
+                'defines ID=dhi without ID_LIKE=debian',
+            ],
+            [
+                "ID=dhi\nID_LIKE=debian\nVERSION_ID=13",
+                'does not define VERSION for Debian',
             ],
             [
                 'ID=ubuntu',
@@ -575,6 +589,40 @@ final class FactoryTest extends TestCase
                     'getNumericVersion' => 20230214,
                 ],
                 OS\Chainguard::class,
+            ],
+            [
+                [
+                    'PRETTY_NAME="Docker Hardened Images"',
+                    'NAME="Docker Hardened Images"',
+                    'ID=dhi',
+                    'ID_LIKE=debian',
+                    'VERSION_ID="13"',
+                    'VERSION_CODENAME=trixie',
+                    'HOME_URL="https://docs.docker.com/dhi/"',
+                ],
+                [
+                    'getDisplayName' => 'Docker Hardened Images (based on Debian 13 (Trixie))',
+                    'getNumericVersion' => OS\Debian::TRIXIE,
+                    'getCodename' => 'trixie',
+                ],
+                OS\DockerHardenedImages::class,
+            ],
+            [
+                [
+                    'PRETTY_NAME="Docker Hardened Images"',
+                    'NAME="Docker Hardened Images"',
+                    'ID=dhi',
+                    'ID_LIKE=debian',
+                    'VERSION_ID="13"',
+                    'VERSION="13 (trixie)"',
+                    'VERSION_CODENAME=trixie',
+                ],
+                [
+                    'getDisplayName' => 'Docker Hardened Images (based on Debian 13 (Trixie))',
+                    'getNumericVersion' => OS\Debian::TRIXIE,
+                    'getCodename' => 'trixie',
+                ],
+                OS\DockerHardenedImages::class,
             ],
             [
                 [

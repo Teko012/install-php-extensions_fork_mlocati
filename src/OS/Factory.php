@@ -40,6 +40,7 @@ class Factory
             CentOS::class,
             Chainguard::class,
             Debian::class,
+            DockerHardenedImages::class,
             Fedora::class,
             MacOS::class,
             OracleLinux::class,
