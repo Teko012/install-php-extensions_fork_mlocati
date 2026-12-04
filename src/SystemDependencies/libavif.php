@@ -59,6 +59,13 @@ class libavif extends CompiledLibrary
         if (!self::isProvidedByOS($this->php, $this->os)) {
             return parent::getSystemPackages($state);
         }
+        if ($this->os instanceof OS\Alpine && $this->os->getNumericVersion() >= 322) {
+            // libavif depends on aom-libs and libdav1d, libavif-dev on aom-dev and dav1d-dev
+            return new Packages(
+                ['libavif'],
+                ['libavif-dev']
+            );
+        }
         if ($this->os instanceof OS\Posix\AlpineLike) {
             return new Packages(
                 ['libavif', 'aom-libs', 'libdav1d'],
