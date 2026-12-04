@@ -102,6 +102,7 @@ final class ecma_intl extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        return [SystemDependencies\libicu::HANDLE, SystemDependencies\libidn::HANDLE];
+        // The extension uses just ICU (configure checks icu-uc, icu-i18n and icu-io)
+        return [SystemDependencies\libicu::HANDLE];
     }
 }
