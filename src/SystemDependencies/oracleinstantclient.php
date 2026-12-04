@@ -118,7 +118,18 @@ final class oracleinstantclient extends SystemDependency
     public function getSystemPackages(State $state)
     {
         if ($this->os instanceof OS\Alpine) {
-            return new Packages(['libaio', 'libc6-compat', 'libnsl']);
+            $persistent = ['libaio', 'libc6-compat'];
+            $architecture = $this->php->getArchitecture()->getName();
+            if ($architecture !== Architecture::X64 && $architecture !== Architecture::ARM64) {
+                // The 64-bit clients (21.1 and 19.10) work without libnsl (and without libtirpc and krb5, that it requires): we don't know about the 32-bit client
+                $persistent[] = 'libnsl';
+            }
+            if ($architecture === Architecture::ARM64) {
+                // libclntshcore.so of the ARM64 client links to libgcc_s.so
+                $persistent[] = 'libgcc';
+            }
+
+            return new Packages($persistent);
         }
         if ($this->os instanceof OS\Debian) {
             if ($this->os->getNumericVersion() <= OS\Debian::BOOKWORM) {
