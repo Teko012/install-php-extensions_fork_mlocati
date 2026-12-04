@@ -387,6 +387,7 @@ These options apply to all the extensions (the options of specific extensions ar
 | `--show-options` | Show the options that can be specified for the extensions (including the ones declared by their source code), without installing them |  |
 | `--ignore-unknown-extensions` | Ignore unknown extensions instead of aborting |  |
 | `--unsupported-extensions[=]<abort\|force\|skip>` | What to do with extensions that are known not to work in the current environment. | `abort` |
+| `--allow-upgrade` | Replace the installed extensions whose version doesn't satisfy the asked version requirements (their ini files are left untouched) |  |
 | `--system-packages[=]<auto\|never\|only>` | When PHP has been installed by the system packager (APT, APK, DNF or Homebrew), install the extensions from its packages: when available (auto), never, or only from them (only). | `auto` |
 | `--build-type[=]<optimized\|with-symbols\|debug>` | How to compile the extensions: optimized (debug symbols stripped), with-symbols (optimized, keeping the debug symbols), debug (no optimizations, with debug symbols) | `optimized` |
 | `--cpus[=]value` | Number of parallel processors to be used while compiling (0: all the available ones) | all the available ones |
