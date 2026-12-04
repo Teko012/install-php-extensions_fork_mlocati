@@ -33,8 +33,9 @@ final class libpcre extends SystemDependency
     public function getSystemPackages(State $state)
     {
         if ($this->os instanceof OS\Posix\AlpineLike) {
+            // The extensions that require it use the PCRE of PHP: they need just the headers to compile
             return new Packages(
-                ['pcre'],
+                [],
                 ['pcre-dev']
             );
         }

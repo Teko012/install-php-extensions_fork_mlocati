@@ -96,7 +96,8 @@ final class oauth extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        return $this->php->getMajorMinorVersion() >= 700 ? [SystemDependencies\libpcre::HANDLE] : [];
+        // The extension uses the PCRE of PHP, but with PHP 7 the configure script of the versions before 2.0.9 requires pcre.h
+        return $this->php->getMajorMinorVersion() >= 700 && !self::isVersionAtLeast($version, '2.0.8') ? [SystemDependencies\libpcre::HANDLE] : [];
     }
 
     /**

@@ -203,7 +203,8 @@ final class snuffleupagus extends Extension\GitHubExtension implements
      */
     protected function getSourceDependencies($version)
     {
-        return [SystemDependencies\libpcre::HANDLE];
+        // The extension uses the PCRE of PHP: with PHP 7, if PHP doesn't use its bundled PCRE, it requires HAVE_PCRE, that configure defines only if it finds libpcre
+        return $this->php->getMajorMinorVersion() < 800 ? [SystemDependencies\libpcre::HANDLE] : [];
     }
 
     /**
