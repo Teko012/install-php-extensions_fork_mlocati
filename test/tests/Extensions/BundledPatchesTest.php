@@ -7,6 +7,7 @@ use IPE\Extensions\intl;
 use IPE\Extensions\odbc;
 use IPE\Extensions\sockets;
 use IPE\Extensions\tokenizer;
+use IPE\Extensions\yar;
 use IPE\Filesystem;
 use IPE\OS;
 use IPE\PHPInfo;
@@ -132,5 +133,17 @@ final class BundledPatchesTest extends TestCase
         $os = M::mock(OS::class);
         $os->shouldReceive('getFilesystem')->andReturn($fs);
         (new odbc(self::createPHP('8.4.1'), $os))->patchConfigureScript(self::createBuildContext('', null, self::SOURCE_DIR));
+    }
+
+    /**
+     * @return void
+     */
+    public function testYar()
+    {
+        $original = "for i in /usr/include /usr/local/include /usr/include/x86_64-linux-gnu; do\n  if test -r \$i/curl/easy.h; then\n";
+        $expected = "for i in /usr/include /usr/local/include /usr/include/x86_64-linux-gnu /usr/include/aarch64-linux-gnu /usr/include/arm-linux-gnueabihf /usr/include/i386-linux-gnu /usr/include/riscv64-linux-gnu /usr/include/powerpc64le-linux-gnu /usr/include/s390x-linux-gnu; do\n  if test -r \$i/curl/easy.h; then\n";
+        self::assertPatch(yar::class, self::createPHP('8.5.0'), self::createOS(OS\Debian::class, OS\Debian::TRIXIE), $original, $expected);
+        // Newer versions of the extension may already look in the right places
+        self::assertPatch(yar::class, self::createPHP('8.5.0'), self::createOS(OS\Debian::class, OS\Debian::TRIXIE), "for i in /usr/include; do\n", null);
     }
 }

@@ -12,6 +12,7 @@ final class yar extends Extension implements
     Extension\AvailableOnPECL,
     Extension\DeclaresDefaultVersion,
     Extension\DependsOnExtensions,
+    Extension\PatchesSourceCode,
     Extension\ProvidesConfigureArguments,
     Extension\RequiresSystemDependencies
 {
@@ -138,5 +139,25 @@ final class yar extends Extension implements
         }
 
         return $result;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * config.m4 looks for the headers of curl only in /usr/include, /usr/local/include and the multiarch directory of x86_64, so it fails on the other architectures (for example, on ARM64 with the PHP of Debian or Ubuntu).
+     *
+     * @see \IPE\Extension\PatchesSourceCode::patchSourceCode()
+     */
+    public function patchSourceCode(Extension\BuildContext $context)
+    {
+        $fs = $this->os->getFilesystem();
+        $file = "{$context->getSourceDirectory()}/config.m4";
+        $code = $fs->readFile($file);
+        $search = '/usr/include /usr/local/include /usr/include/x86_64-linux-gnu; do';
+        if (strpos($code, $search) === false) {
+            return;
+        }
+        $replace = '/usr/include /usr/local/include /usr/include/x86_64-linux-gnu /usr/include/aarch64-linux-gnu /usr/include/arm-linux-gnueabihf /usr/include/i386-linux-gnu /usr/include/riscv64-linux-gnu /usr/include/powerpc64le-linux-gnu /usr/include/s390x-linux-gnu; do';
+        $fs->writeFile($file, str_replace($search, $replace, $code));
     }
 }
