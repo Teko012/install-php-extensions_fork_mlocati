@@ -116,7 +116,7 @@ final class judy extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        // Since 2.6.0 the extension compiles the bundled libJudy by default (on macOS we pass the path of the Homebrew formula, see getConfigureArguments())
+        // Since 2.6.0 libJudy is bundled (except on macOS)
         return self::isVersionAtLeast($version, '2.6.0') && !$this->os instanceof OS\MacOS ? [] : [SystemDependencies\libjudy::HANDLE];
     }
 
