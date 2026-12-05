@@ -44,15 +44,9 @@ final class libtidy extends SystemDependency
             );
         }
         if ($this->os instanceof OS\Alpine) {
-            if ($this->os->getNumericVersion() <= 314) {
-                return new Packages(
-                    ['tidyhtml-libs'],
-                    ['tidyhtml-dev']
-                );
-            }
-
+            // The tidyhtml package contains only the tidy tool
             return new Packages(
-                ['tidyhtml'],
+                ['tidyhtml-libs'],
                 ['tidyhtml-dev']
             );
         }
