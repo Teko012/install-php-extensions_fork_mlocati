@@ -108,7 +108,6 @@ final class zip extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        // The encryption is implemented by libzip: the extension doesn't use OpenSSL
         return [SystemDependencies\libzip::HANDLE, SystemDependencies\libzlib::HANDLE];
     }
 
