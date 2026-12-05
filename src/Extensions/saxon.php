@@ -132,7 +132,7 @@ final class saxon extends Extension implements
     {
         $result = [SystemDependencies\libstdcxx::HANDLE, SystemDependencies\unzip::HANDLE];
         if ($this->os instanceof OS\Alpine && $this->php->getArchitecture()->getName() === Architecture::ARM64) {
-            // The libraries for ARM64 are built for glibc: they link to ld-linux-aarch64.so.1
+            // The ARM64 libraries are built for glibc
             $result[] = SystemDependencies\gcompat::HANDLE;
         }
 
