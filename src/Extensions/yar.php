@@ -118,7 +118,8 @@ final class yar extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        return [SystemDependencies\libcurl::HANDLE, SystemDependencies\libopenssl::HANDLE];
+        // HTTPS is implemented by libcurl: the extension doesn't use OpenSSL
+        return [SystemDependencies\libcurl::HANDLE];
     }
 
     /**
