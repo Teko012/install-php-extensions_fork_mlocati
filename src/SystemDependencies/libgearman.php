@@ -46,7 +46,6 @@ final class libgearman extends CompiledLibrary
                 return new Packages(['libstdc++', 'libuuid']);
             }
 
-            // configure requires boost, gperf and libevent even if we don't build the server
             return new Packages(
                 ['libstdc++', 'libuuid'],
                 ['boost-dev', 'gperf', 'libevent-dev', 'util-linux-dev']
