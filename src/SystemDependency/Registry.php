@@ -172,8 +172,8 @@ class Registry
     }
 
     /**
-     * Find the dependencies that are needed only at runtime: the ones that are not required (directly or not) by $buildHandles.
-     * Only libraries (the lib- handles) can be needed only at runtime: the tools, and the libraries that we may compile, are always needed in full, together with what they require.
+     * Find the dependencies that are needed only at runtime.
+     * Only the lib- handles can be needed only at runtime (the tools, and the libraries that we may compile, are always needed in full).
      *
      * @param list<\IPE\SystemDependency> $dependencies the result of resolveDependencies()
      * @param list<non-empty-string> $buildHandles the handles needed to compile something (the other ones are needed only by the modules that are not compiled)

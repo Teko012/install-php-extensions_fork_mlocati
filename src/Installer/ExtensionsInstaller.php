@@ -301,7 +301,7 @@ final class ExtensionsInstaller
                 $build = array_merge($build, $handles);
                 continue;
             }
-            // A module that is not compiled doesn't need the development files of the libraries (the tools it needs are not lib- dependencies)
+            // Modules that are not compiled don't need the development files of the libraries
             foreach ($handles as $handle) {
                 if (strpos($handle, 'lib-') === 0) {
                     $runtime[] = $handle;
