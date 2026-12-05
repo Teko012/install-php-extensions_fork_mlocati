@@ -18,7 +18,6 @@ final class LibpqTest extends TestCase
     public static function provideSystemPackagesCases()
     {
         return [
-            // postgresql-dev provides the headers before Alpine 3.15 (it pulls in clang and llvm), and libpq-dev since then: the library is always libpq
             [OS\Alpine::class, 324, ['libpq'], ['libpq-dev']],
             [OS\Alpine::class, 315, ['libpq'], ['libpq-dev']],
             [OS\Alpine::class, 314, ['libpq'], ['postgresql-dev']],
