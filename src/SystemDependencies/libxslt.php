@@ -33,7 +33,6 @@ final class libxslt extends SystemDependency
     public function getSystemPackages(State $state)
     {
         if ($this->os instanceof OS\Alpine && $this->os->getNumericVersion() >= 322) {
-            // libexslt doesn't link to libgcrypt anymore
             return new Packages(
                 ['libxslt'],
                 ['libxslt-dev']
