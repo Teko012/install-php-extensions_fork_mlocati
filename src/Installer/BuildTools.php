@@ -177,7 +177,7 @@ final class BuildTools
     {
         if ($this->configScriptsDirectory === null) {
             $this->configScriptsDirectory = '';
-            // The phpize of the Debian-like systems copies the ones of libtool
+            // Debian-like systems: phpize copies the ones of libtool
             foreach ([$this->getPHPBuildDirectory(), '/usr/share/libtool/build-aux', '/usr/share/libtool/config'] as $directory) {
                 if ($directory !== '' && $this->fs->isFile("{$directory}/config.guess") && $this->fs->isFile("{$directory}/config.sub")) {
                     $this->configScriptsDirectory = $directory;
@@ -203,7 +203,7 @@ final class BuildTools
     {
         if ($this->phpBuildDirectory === null) {
             $this->phpBuildDirectory = '';
-            // phpize defines the directory with shell variables: let the shell evaluate them, like phpize does
+            // phpize defines it with shell variables: let the shell expand them
             $matches = null;
             if (preg_match_all('/^(?:prefix|datarootdir|exec_prefix|phpdir)=.*$/m', $this->fs->readFile($this->getPhpize()), $matches) && preg_grep('/^phpdir=/', $matches[0]) !== []) {
                 list($rc, $output) = $this->fs->run(Command::create('sh', ['-c', implode("\n", $matches[0]) . "\nprintf '%s' \"\$phpdir\""])->withOutput(Command::OUTPUT_CAPTURE_STDOUT));
