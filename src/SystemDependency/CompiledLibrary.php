@@ -184,7 +184,7 @@ abstract class CompiledLibrary extends SystemDependency
     }
 
     /**
-     * Replace config.guess and config.sub with the ones that phpize uses: old ones don't recognize recent systems (like aarch64).
+     * Replace config.guess and config.sub with the ones of phpize (the old ones don't recognize aarch64).
      *
      * @param non-empty-string $sourceDirectory
      *
