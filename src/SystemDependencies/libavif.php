@@ -60,7 +60,6 @@ class libavif extends CompiledLibrary
             return parent::getSystemPackages($state);
         }
         if ($this->os instanceof OS\Alpine && $this->os->getNumericVersion() >= 322) {
-            // libavif depends on aom-libs and libdav1d, libavif-dev on aom-dev and dav1d-dev
             return new Packages(
                 ['libavif'],
                 ['libavif-dev']
