@@ -26,7 +26,7 @@ final class newrelic extends Extension implements
     Extension\RequiresSystemDependencies
 {
     /**
-     * Stop the agent from launching the daemon every time PHP starts (it would keep running after IPE ends).
+     * Stops the agent from launching its daemon (it would outlive IPE).
      *
      * @public
      * @var string
