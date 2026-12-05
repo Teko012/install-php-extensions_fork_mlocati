@@ -33,8 +33,17 @@ final class libpq extends SystemDependency
     public function getSystemPackages(State $state)
     {
         if ($this->os instanceof OS\Alpine) {
+            // libpq (the library) exists in every version of Alpine: postgresql-libs just depends on it, and it adds libecpg that we never use
+            if ($this->os->getNumericVersion() >= 315) {
+                // postgresql-dev provides the headers of the server too, and it pulls in clang and llvm
+                return new Packages(
+                    ['libpq'],
+                    ['libpq-dev']
+                );
+            }
+
             return new Packages(
-                ['postgresql-libs'],
+                ['libpq'],
                 ['postgresql-dev']
             );
         }
