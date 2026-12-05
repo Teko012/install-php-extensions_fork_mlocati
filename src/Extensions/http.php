@@ -157,8 +157,7 @@ final class http extends Extension implements
         if ($v3 && $os instanceof OS\Posix\DebianLike) {
             $result[] = SystemDependencies\libgcrypt::HANDLE;
         }
-        // For the conversion of the IDN, the extension always prefers ICU to libidn2, libidnkit and libidn:
-        // so, when ICU is available, we don't need them (on macOS ICU is optional, and configure may not find it).
+        // ICU is preferred to the IDN libraries (on macOS it's optional)
         if (!$usesICU || $os instanceof OS\MacOS) {
             if (!$v3 || $os instanceof OS\Alpine) {
                 $result[] = SystemDependencies\libidn::HANDLE;
