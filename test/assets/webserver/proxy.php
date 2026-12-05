@@ -5,6 +5,12 @@ class proxy
     const CLIENT_TIMEOUT = 5; // 5 seconds
 
     /**
+     * How long to wait for a connection before waiting again.
+     * Not -1 (no timeout): before PHP 8.1 stream_socket_accept() converts a negative timeout to an unsigned value, that is 0 (so, no waiting at all) on ARM64.
+     */
+    const ACCEPT_TIMEOUT = 3600; // 1 hour
+
+    /**
      * @var int
      */
     private $port;
@@ -72,8 +78,13 @@ class proxy
             $client = null;
             try {
                 $this->log('Waiting for a connection');
-                $client = stream_socket_accept($this->server, -1);
+                $waitStartedAt = microtime(true);
+                $client = @stream_socket_accept($this->server, self::ACCEPT_TIMEOUT);
                 if ($client === false) {
+                    if (microtime(true) - $waitStartedAt >= self::ACCEPT_TIMEOUT) {
+                        // Nobody connected for a long time: wait again
+                        continue;
+                    }
                     throw new RuntimeException('stream_socket_accept() failed');
                 }
                 $this->log('Incoming connection detected');
