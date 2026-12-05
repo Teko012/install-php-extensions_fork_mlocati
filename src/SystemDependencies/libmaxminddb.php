@@ -33,7 +33,6 @@ final class libmaxminddb extends SystemDependency
     public function getSystemPackages(State $state)
     {
         if (($this->os instanceof OS\Alpine && $this->os->getNumericVersion() >= 316) || $this->os instanceof OS\Posix\WolfiLike) {
-            // The libmaxminddb package contains the mmdblookup tool, and it depends on curl
             return new Packages(
                 ['libmaxminddb-libs'],
                 ['libmaxminddb-dev']
