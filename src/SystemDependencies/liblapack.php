@@ -42,13 +42,12 @@ final class liblapack extends SystemDependency
         if ($this->os instanceof OS\Alpine) {
             $osVersion = $this->os->getNumericVersion();
             if ($osVersion >= 318) {
-                // libopenblas includes LAPACK and LAPACKE, and openblas-dev provides their headers
                 return new Packages(
                     ['openblas'],
                     ['openblas-dev']
                 );
             }
-            // The module links only to libopenblas (that includes the LAPACK functions we use): lapack (that the linker needs to find liblapacke) and libexecinfo are needed only to compile
+            // lapack and libexecinfo are needed only to compile
             $persistent = ['openblas'];
             $volatile = ['lapack', 'lapack-dev', 'openblas-dev'];
             if ($osVersion <= 316) {
@@ -66,7 +65,7 @@ final class liblapack extends SystemDependency
         }
         if ($this->os instanceof OS\Debian) {
             $osVersion = $this->os->getNumericVersion();
-            // At runtime we need just the library of Fortran (not the compiler, that gfortran-* would keep installed)
+            // Just the Fortran runtime, not the compiler
             $volatile = ['liblapack-dev', 'libopenblas-dev', 'liblapacke-dev'];
             if ($osVersion <= OS\Debian::STRETCH) {
                 return new Packages(
