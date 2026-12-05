@@ -75,7 +75,6 @@ final class nsq extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        // The extension links only to libevent: it never uses OpenSSL directly
         return [SystemDependencies\libevent::HANDLE];
     }
 
