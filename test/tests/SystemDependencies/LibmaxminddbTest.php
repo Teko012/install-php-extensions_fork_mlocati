@@ -18,7 +18,6 @@ final class LibmaxminddbTest extends TestCase
     public static function provideSystemPackagesCases()
     {
         return [
-            // The package libmaxminddb contains just the mmdblookup tool where there is libmaxminddb-libs
             [OS\Alpine::class, 324, ['libmaxminddb-libs'], ['libmaxminddb-dev']],
             [OS\Alpine::class, 316, ['libmaxminddb-libs'], ['libmaxminddb-dev']],
             [OS\Alpine::class, 315, ['libmaxminddb'], ['libmaxminddb-dev']],
