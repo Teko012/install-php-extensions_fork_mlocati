@@ -121,11 +121,11 @@ final class oracleinstantclient extends SystemDependency
             $persistent = ['libaio', 'libc6-compat'];
             $architecture = $this->php->getArchitecture()->getName();
             if ($architecture !== Architecture::X64 && $architecture !== Architecture::ARM64) {
-                // The 64-bit clients (21.1 and 19.10) work without libnsl (and without libtirpc and krb5, that it requires): we don't know about the 32-bit client
+                // The 64-bit clients don't need libnsl
                 $persistent[] = 'libnsl';
             }
             if ($architecture === Architecture::ARM64) {
-                // libclntshcore.so of the ARM64 client links to libgcc_s.so
+                // libclntshcore.so links to libgcc_s.so
                 $persistent[] = 'libgcc';
             }
 
