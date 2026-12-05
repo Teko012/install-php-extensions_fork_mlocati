@@ -12,8 +12,7 @@ use IPE\PHPInfo;
 use IPE\SystemDependencies;
 
 /**
- * Except on macOS, we compile the copy of libstatgrab bundled in the Composer packages: it includes fixes for ZTS, and
- * the system library returns no network and filesystem statistics when PHP links oniguruma (like the official Docker images of Debian).
+ * Except on macOS, compiles the libstatgrab bundled in the Composer packages (the system one returns no network and filesystem statistics when PHP links oniguruma).
  */
 final class statgrab extends Extension implements
     Extension\AvailableAsComposerPackage,
@@ -128,7 +127,7 @@ final class statgrab extends Extension implements
     /**
      * {@inheritdoc}
      *
-     * The Composer packages declare that they don't support ZTS because PIE can't compile the bundled libstatgrab.
+     * The Composer packages declare no ZTS support: PIE can't compile the bundled libstatgrab.
      *
      * @see \IPE\Extension\DeclaresThreadSafetySupport::supportsZTS()
      */
@@ -150,7 +149,7 @@ final class statgrab extends Extension implements
     /**
      * {@inheritdoc}
      *
-     * The PECL packages don't include the bundled libstatgrab (the Composer repositories provide the same versions).
+     * The PECL packages don't include the bundled libstatgrab.
      *
      * @see \IPE\Extension\RestrictsVersions::canUseVersion()
      */
@@ -170,7 +169,7 @@ final class statgrab extends Extension implements
             return [SystemDependencies\libstatgrab::HANDLE];
         }
 
-        // The bundled libstatgrab doesn't include its configure script, and it uses linux/ethtool.h (glibc pulls in the kernel headers, musl doesn't)
+        // autoreconf needs automake and libtool; musl needs the kernel headers
         return [SystemDependencies\automake::HANDLE, SystemDependencies\libtool::HANDLE, SystemDependencies\linuxheaders::HANDLE];
     }
 
@@ -189,7 +188,7 @@ final class statgrab extends Extension implements
         if (!$fs->isFile("{$directory}/configure.ac")) {
             throw new Exception\IO("The source code of statgrab {$context->getVersion()} doesn't include libstatgrab");
         }
-        // Some systems (like Wolfi) provide the macros of pkg-config only in a development package: phpize uses the ones of PHP
+        // Wolfi has pkg.m4 only in a development package: use the one of PHP
         $phpBuildDirectory = $this->buildTools->getPHPBuildDirectory();
         if ($phpBuildDirectory !== '' && $fs->isFile("{$phpBuildDirectory}/pkg.m4") && !$fs->isFile("{$directory}/m4/pkg.m4")) {
             if (!$fs->isDirectory("{$directory}/m4")) {
