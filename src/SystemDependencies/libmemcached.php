@@ -45,7 +45,7 @@ final class libmemcached extends SystemDependency
             );
         }
         if ($this->os instanceof OS\Posix\DebianLike) {
-            // Before Debian 11 the extensions link to libmemcachedutil too (that depends on libmemcached), then just to libmemcached
+            // Since Debian 11 libmemcachedutil is not needed
             if ($this->os instanceof OS\Debian && $this->os->getNumericVersion() > OS\Debian::BUSTER) {
                 return new Packages(
                     ['^libmemcached[0-9]+(t64)?$'],
