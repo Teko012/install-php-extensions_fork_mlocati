@@ -55,7 +55,6 @@ final class libxcrypt extends CompiledLibrary
         }
 
         if ($this->os instanceof OS\Posix\DebianLike) {
-            // The headers and the pkg-config file: they are not always installed with the build tools (for example, on Ubuntu)
             return new Packages(
                 [],
                 ['libcrypt-dev']
