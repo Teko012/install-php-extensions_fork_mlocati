@@ -165,6 +165,16 @@ final class DockerImage implements TestEnvironment
     /**
      * {@inheritdoc}
      *
+     * @see \IPE\Dev\TestEnvironment::getDefaultArchitecture()
+     */
+    public function getDefaultArchitecture()
+    {
+        return Architecture::X64;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
      * When PHP is installed by the system packager, also with --system-packages=never.
      *
      * @see \IPE\Dev\TestEnvironment::getInstallationsPerExtension()

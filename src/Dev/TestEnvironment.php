@@ -44,6 +44,13 @@ interface TestEnvironment
     public function getArchitectures();
 
     /**
+     * The architecture of the machines where the environment is used if the tests don't request one.
+     *
+     * @return string one of the values returned by getArchitectures()
+     */
+    public function getDefaultArchitecture();
+
+    /**
      * @param string $architecture one of the values returned by getArchitectures()
      *
      * @return non-empty-string the label of the GitHub Actions runner with that architecture

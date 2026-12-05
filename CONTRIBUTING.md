@@ -57,7 +57,19 @@ Test-Distro: alpine3.24 trixie *-sury
 You can also use `rhellike` for all the RHEL-like distros (AlmaLinux, Amazon Linux and Fedora).
 Like `Test-PHP:`, `Test-Distro:` applies also to the extensions whose files have been changed by the same commit.
 
-The commits are inspected starting from the most recent one: if an extension (or a group of extensions joined with `+`) is listed in more than one commit, only the most recent commit is considered (including its `Test-PHP:` and `Test-Distro:` lines); this applies also to the extensions tested automatically because their files have been changed.
+The tests run on x64 (x86-64) runners of GitHub Actions: you can choose the architecture with a `Test-Arch:` line (`x64`, `arm64`, or `all` for both):
+
+```
+Test: xdebug
+Test-Arch: arm64
+```
+
+`Test-Arch: arm64` runs the tests on ARM64 only, `Test-Arch: x64 arm64` (or `all`) on both architectures.
+Like `Test-PHP:` and `Test-Distro:`, `Test-Arch:` applies also to the extensions whose files have been changed by the same commit.
+The Docker images of Debian jessie (`jessie`: PHP 5.5 to 7.1) are not available for ARM64, so they are tested on x64 only.
+Every architecture adds its own jobs, and GitHub Actions supports up to 256 jobs per matrix: if you test many extensions on many distros, limit them with `Test-PHP:` and `Test-Distro:`.
+
+The commits are inspected starting from the most recent one: if an extension (or a group of extensions joined with `+`) is listed in more than one commit, only the most recent commit is considered (including its `Test-PHP:`, `Test-Distro:` and `Test-Arch:` lines); this applies also to the extensions tested automatically because their files have been changed.
 If you write `-STOP-` in a `Test:` line, the older commits won't be inspected, and the extensions whose files have been changed won't be tested automatically:
 
 ```
@@ -65,10 +77,6 @@ Test: xdebug -STOP-
 ```
 
 The extensions that take long to be compiled (listed in `src/Dev/SlowExtensions.php`) are tested in their own jobs.
-
-The tests are run on both x86-64 and ARM64 runners of GitHub Actions (the architecture is shown in the names of the jobs): the extensions are installed in the images (or the formulae) of every distro on both architectures, and the extensions that don't support an architecture are skipped.
-The only exceptions are the Docker images of Debian jessie (`jessie`: PHP 5.5 to 7.1), that are not available for ARM64, and the PHP 5.5 jobs of the PHPUnit tests, since `setup-php` doesn't provide PHP 5.5 for ARM64.
-Since every job is run once for every architecture, and GitHub Actions supports up to 256 jobs per matrix, the pull requests that test many extensions on many distros may need to be limited with `Test-PHP:` and `Test-Distro:` lines.
 
 If a pull request changes the code of IPE (like `bin/install-php-extensions` or the PHP files in `src`), how it's built, or how the extensions are tested, at least one extension must be tested, otherwise the tests fail.
 If no extension needs to be tested, write `Test: -STOP-`.

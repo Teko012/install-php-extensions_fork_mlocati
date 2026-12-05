@@ -101,6 +101,16 @@ final class HomebrewFormula implements TestEnvironment
     /**
      * {@inheritdoc}
      *
+     * @see \IPE\Dev\TestEnvironment::getDefaultArchitecture()
+     */
+    public function getDefaultArchitecture()
+    {
+        return Architecture::ARM64;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
      * @see \IPE\Dev\TestEnvironment::getRunsOn()
      */
     public function getRunsOn($architecture)

@@ -127,7 +127,6 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - ubuntu-24.04-arm
         php-version:
           - "5.5"
           - "5.6"
@@ -143,11 +142,6 @@ jobs:
           - "8.4"
           - "8.5"
           - "8.6"
-        exclude:
-          -
-            # setup-php doesn't provide PHP 5.5 for ARM64
-            os: ubuntu-24.04-arm
-            php-version: "5.5"
         include:
           -
             os: ubuntu-latest
@@ -284,25 +278,17 @@ jobs:
           retention-days: 7
 
   test-phar:
-    name: Run PHAR (PHP ${{ matrix.php-version }} on ${{ matrix.os }})
+    name: Run PHAR (PHP ${{ matrix.php-version }})
     needs:
       - build-phar
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
-          - ubuntu-24.04-arm
         php-version:
           - "5.5"
           - "7.4"
           - "8.6"
-        exclude:
-          -
-            # setup-php doesn't provide PHP 5.5 for ARM64
-            os: ubuntu-24.04-arm
-            php-version: "5.5"
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       -
         name: Setup PHP

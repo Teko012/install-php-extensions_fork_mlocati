@@ -448,7 +448,7 @@ function getMachineArchitecture(): string
  * @throws \JsonException
  * @throws \RuntimeException
  *
- * @return list<array{extensions: non-empty-list<non-empty-string>, options: list<string>, php: string, zts: bool, environment: TestEnvironment}> the tests of the group to be run on the operating system
+ * @return list<array{extensions: non-empty-list<non-empty-string>, options: list<string>, php: string, zts: bool, environment: TestEnvironment}> the tests of the group to be run on the operating system and the architecture
  */
 function getTests(string $os, string $group, string $phpVersion, string $architecture): array
 {
@@ -471,14 +471,16 @@ function getTests(string $os, string $group, string $phpVersion, string $archite
         $rawOptions = $test['options'] ?? [];
         $options = is_array($rawOptions) ? array_values(array_filter($rawOptions, is_string(...))) : [];
         $testGroup = $test['group'] ?? '';
-        if ($extensions === [] || $options !== $rawOptions || !is_string($testGroup)) {
+        $rawArchitectures = $test['arch'] ?? null;
+        $testArchitectures = is_array($rawArchitectures) ? array_values(array_filter($rawArchitectures, is_string(...))) : null;
+        if ($extensions === [] || $options !== $rawOptions || !is_string($testGroup) || $testArchitectures !== $rawArchitectures) {
             throw new \RuntimeException('Invalid test in IPE_EXTENSION_TESTS: ' . json_encode($test, JSON_THROW_ON_ERROR));
         }
         if ($testGroup !== $group || ($phpVersion !== '' && $test['php'] !== $phpVersion)) {
             continue;
         }
         foreach (TestEnvironments::find($test['php'], $test['zts']) as $environment) {
-            if ($environment->getOS() !== $os || !in_array($architecture, $environment->getArchitectures(), true)) {
+            if ($environment->getOS() !== $os || !in_array($architecture, TestEnvironments::getArchitecturesToTest($environment, $testArchitectures), true)) {
                 continue;
             }
             $result[] = ['extensions' => $extensions, 'options' => $options, 'php' => $test['php'], 'zts' => $test['zts'], 'environment' => $environment];
