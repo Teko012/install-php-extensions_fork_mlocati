@@ -68,7 +68,7 @@ const QUICK_TEST_PHP_VERSION = '8.5';
 const MAX_JOBS_PER_MATRIX = 256;
 
 /**
- * The architectures of the machines where the tests are run (every job is run once for every architecture supported by its test environments).
+ * The architectures of the machines where the tests are run.
  */
 const ARCHITECTURES = [Architecture::X64, Architecture::ARM64];
 
@@ -634,7 +634,7 @@ function getEnvironmentArchitectures(string $os, string $phpVersion, bool $zts):
 /**
  * One job for every operating system and architecture used by every group of tests.
  * The default group is split by PHP version on the operating systems returned by getOperatingSystemsToSplit() (the other groups test one slow extension each).
- * A job is created for an architecture only if the test environments of its tests support it (for example, the Docker images of Debian jessie are not available for ARM64): the jobs skip the other test environments.
+ * A job is created only for the architectures supported by the test environments of its tests.
  *
  * @param list<array{php: string, zts: bool, group: string, os: non-empty-list<string>}> $tests
  * @param list<string> $operatingSystems
@@ -646,7 +646,7 @@ function getJobs(array $tests, array $operatingSystems, array $architectures): a
 {
     $usedOperatingSystems = [];
     $phpVersions = [];
-    // The architectures supported by the tests of every group and operating system, for all the PHP versions ('') and for each one of them
+    // group => operating system => PHP version ('' for all) => architectures
     $supportedArchitectures = [];
     foreach ($tests as $test) {
         $group = $test['group'];
@@ -796,7 +796,7 @@ function main(array $argv): int
             echo "No extensions to be tested\n";
         }
         usort($tests, static fn (array $a, array $b): int => strcmp($a['extensions'], $b['extensions']) ?: version_compare($a['php'], $b['php']));
-        // Monitoring checks when the extensions start supporting a PHP version, and that doesn't depend on the architecture
+        // Monitoring doesn't depend on the architecture
         $jobs = getJobs($tests, $operatingSystems, $monitorPHPVersion !== '' ? [Architecture::X64] : ARCHITECTURES);
         if (count($jobs) > MAX_JOBS_PER_MATRIX) {
             throw new \RuntimeException('Too many jobs (' . count($jobs) . '): GitHub Actions supports up to ' . MAX_JOBS_PER_MATRIX . ' jobs per matrix');

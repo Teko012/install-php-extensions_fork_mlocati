@@ -92,8 +92,7 @@ final class DockerImages
     }
 
     /**
-     * The architectures of the official Docker PHP images of an operating system.
-     * The images of Debian jessie (PHP 5.5 to 7.1) are not available for ARM64: only for x64 (and for 32-bit systems).
+     * The architectures of the official Docker PHP images: the ones of Debian jessie are not available for ARM64.
      *
      * @param non-empty-string $os
      *

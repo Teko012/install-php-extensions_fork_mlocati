@@ -425,7 +425,7 @@ function runTest(string $description, TestEnvironment $environment, string $phar
 }
 
 /**
- * The architecture of the machine that runs the tests: the Docker images are pulled (or built) for it, and Homebrew installs PHP for it.
+ * The architecture of the machine that runs the tests.
  *
  * @throws \RuntimeException
  *
