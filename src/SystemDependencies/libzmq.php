@@ -46,7 +46,7 @@ final class libzmq extends SystemDependency
         }
         if ($this->os instanceof OS\Posix\DebianLike) {
             return new Packages(
-                ['^libzmq[0-9]+$'],
+                ['^libzmq([3-9]|[1-9][0-9]+)(t64)?$'],
                 ['libzmq3-dev']
             );
         }
