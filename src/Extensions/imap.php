@@ -140,7 +140,6 @@ final class imap extends Extension implements
     public function getConfigureArguments(Extension\BuildContext $context)
     {
         if ($this->os instanceof OS\Alpine) {
-            // The c-client of Alpine is built without the GSSAPI authenticator, so Kerberos would be linked for nothing (the package.xml of the PECL package enables it by default)
             return ['--without-kerberos', '--with-imap-ssl', '--with-libdir=lib'];
         }
         if ($this->os instanceof OS\Posix\DebianLike) {

@@ -73,7 +73,6 @@ final class libcclient extends SystemDependency
     public function getSystemPackages(State $state)
     {
         if ($this->os instanceof OS\Alpine) {
-            // c-client is built without Kerberos
             return new Packages(
                 ['c-client'],
                 ['imap-dev']
