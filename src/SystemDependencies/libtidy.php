@@ -44,7 +44,6 @@ final class libtidy extends SystemDependency
             );
         }
         if ($this->os instanceof OS\Alpine) {
-            // The tidyhtml package contains only the tidy tool
             return new Packages(
                 ['tidyhtml-libs'],
                 ['tidyhtml-dev']
