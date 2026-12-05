@@ -135,8 +135,7 @@ final class ddtrace extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        // The installer uses find, gzip and tar, it requires libcurl, and it downloads with curl if PHP has neither curl nor openssl.
-        // The modules (including the ones for the profiling and for the application security, which statically link the C++ runtime) link to libgcc_s, but not to libstdc++.
+        // The installer uses find, gzip and tar, it requires libcurl, and it downloads with curl if PHP has neither curl nor openssl
         return [
             SystemDependencies\curl::HANDLE,
             SystemDependencies\findutils::HANDLE,
