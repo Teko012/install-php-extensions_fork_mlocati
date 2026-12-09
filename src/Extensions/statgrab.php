@@ -10,18 +10,20 @@ use IPE\Option;
 use IPE\OS;
 use IPE\PHPInfo;
 use IPE\SystemDependencies;
+use IPE\SystemPackager;
 
 /**
- * Except on macOS, compiles the libstatgrab bundled in the Composer packages (the system one returns no network and filesystem statistics when PHP links oniguruma).
+ * The system libstatgrab returns no network and filesystem statistics with glibc when PHP links oniguruma, and with ZTS it crashes when a thread exits after the extension is unloaded: we compile the bundled one.
  */
 final class statgrab extends Extension implements
     Extension\AvailableAsComposerPackage,
     Extension\AvailableOnPECL,
     Extension\DeclaresDefaultVersion,
     Extension\DeclaresThreadSafetySupport,
-    Extension\DeclaresUnsupportedEnvironments,
     Extension\PatchesSourceCode,
     Extension\ProvidesConfigureArguments,
+    Extension\ProvidesConfigureEnvironment,
+    Extension\ProvidesSystemPackageNames,
     Extension\RequiresSystemDependencies,
     Extension\RestrictsVersions
 {
@@ -60,18 +62,6 @@ final class statgrab extends Extension implements
     public static function getSupportedPHPVersions()
     {
         return ['8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6'];
-    }
-
-    /**
-     * {@inheritdoc}
-     *
-     * @see \IPE\Extension\DeclaresUnsupportedEnvironments::getUnsupportedEnvironments()
-     */
-    public static function getUnsupportedEnvironments()
-    {
-        return [
-            'alpine3.12..3.16' => 'the extension can\'t be compiled with the compiler or the libraries of this system',
-        ];
     }
 
     /**
@@ -127,13 +117,13 @@ final class statgrab extends Extension implements
     /**
      * {@inheritdoc}
      *
-     * The Composer packages declare no ZTS support: PIE can't compile the bundled libstatgrab.
+     * The Composer packages declare no ZTS support because PIE uses the system libstatgrab.
      *
      * @see \IPE\Extension\DeclaresThreadSafetySupport::supportsZTS()
      */
     public function supportsZTS()
     {
-        return !$this->os instanceof OS\MacOS;
+        return true;
     }
 
     /**
@@ -155,7 +145,21 @@ final class statgrab extends Extension implements
      */
     public function canUseVersion($origin, $version)
     {
-        return $origin !== Extension\Resolved::ORIGIN_PECL || $this->os instanceof OS\MacOS;
+        return $origin !== Extension\Resolved::ORIGIN_PECL;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * The system packages use the system libstatgrab.
+     *
+     * @see \IPE\Extension\ProvidesSystemPackageNames::getSystemPackageNames()
+     *
+     * @return list<non-empty-string>
+     */
+    public function getSystemPackageNames(SystemPackager\Package $phpPackage)
+    {
+        return [];
     }
 
     /**
@@ -165,12 +169,13 @@ final class statgrab extends Extension implements
      */
     public function getRequiredSystemDependencies($version, Option\Values $options)
     {
-        if ($this->os instanceof OS\MacOS) {
-            return [SystemDependencies\libstatgrab::HANDLE];
+        $result = [SystemDependencies\automake::HANDLE, SystemDependencies\libtool::HANDLE];
+        if (!$this->os instanceof OS\MacOS) {
+            // musl doesn't pull in the kernel headers that libstatgrab uses
+            $result[] = SystemDependencies\linuxheaders::HANDLE;
         }
 
-        // autoreconf needs automake and libtool; musl needs the kernel headers
-        return [SystemDependencies\automake::HANDLE, SystemDependencies\libtool::HANDLE, SystemDependencies\linuxheaders::HANDLE];
+        return $result;
     }
 
     /**
@@ -180,9 +185,6 @@ final class statgrab extends Extension implements
      */
     public function patchSourceCode(Extension\BuildContext $context)
     {
-        if ($this->os instanceof OS\MacOS) {
-            return;
-        }
         $fs = $this->os->getFilesystem();
         $directory = "{$context->getSourceDirectory()}/vendor/libstatgrab";
         if (!$fs->isFile("{$directory}/configure.ac")) {
@@ -217,6 +219,18 @@ final class statgrab extends Extension implements
      */
     public function getConfigureArguments(Extension\BuildContext $context)
     {
-        return $this->os instanceof OS\MacOS ? [] : ['--with-statgrab=bundled'];
+        return ['--with-statgrab=bundled'];
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * config.m4 doesn't link the frameworks that the static libstatgrab needs.
+     *
+     * @see \IPE\Extension\ProvidesConfigureEnvironment::getConfigureEnvironment()
+     */
+    public function getConfigureEnvironment(Extension\BuildContext $context)
+    {
+        return $this->os instanceof OS\MacOS ? ['LDFLAGS' => '-Wl,-framework,IOKit -Wl,-framework,CoreFoundation'] : [];
     }
 }
