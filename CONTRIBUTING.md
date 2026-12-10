@@ -2,6 +2,9 @@
 
 Pull requests are welcome!
 
+Keep in mind that they are reviewed manually, by humans: pull requests submitted in batches (several pull requests at the same time) will be closed in batches too, even if they are valid.
+Please submit only one pull request at a time.
+
 ## Generated sections
 
 Some sections of `README.md` are generated automatically when a new version is released, and some sections of `CONTRIBUTING.md` are generated automatically when the `main` branch changes.
