@@ -96,7 +96,6 @@ final class zmq extends Extension\GitHubExtension implements Extension\PatchesSo
         // libzmq 4.0 exports zmq_curve_keypair() but declares it only in zmq_utils.h (zmq.h declares it since 4.1):
         // the configure script finds it in the library, and zmq.c calls it without its declaration
         $fs = $this->os->getFilesystem();
-        // Other versions may have a different source code (users can install any version or commit): if we can't apply the patch we skip it
         $file = "{$context->getSourceDirectory()}/php_zmq_private.h";
         if (!$fs->isFile($file)) {
             return;
