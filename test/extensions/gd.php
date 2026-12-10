@@ -89,9 +89,12 @@ foreach ($formats as $format => list($canRead, $canWrite)) {
 }
 
 $otherFunctions = [
-    'imageantialias',
     'imagefttext',
 ];
+// Before PHP 7.2, imageantialias() is available only with the bundled libgd
+if (PHP_VERSION_ID >= 70200 || GD_BUNDLED) {
+    $otherFunctions[] = 'imageantialias';
+}
 
 foreach ($otherFunctions as $function) {
     if (!function_exists($function)) {
