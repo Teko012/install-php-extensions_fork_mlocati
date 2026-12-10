@@ -12,6 +12,7 @@ use IPE\SystemDependencies;
 final class snuffleupagus extends Extension\GitHubExtension implements
     Extension\DeclaresOptions,
     Extension\DeclaresThreadSafetySupport,
+    Extension\PatchesSourceCode,
     Extension\ProvidesConfigureArguments,
     Extension\ProvidesIniSettings,
     Extension\RequiresPHPScriptArguments
@@ -144,6 +145,29 @@ final class snuffleupagus extends Extension\GitHubExtension implements
     /**
      * {@inheritdoc}
      *
+     * @see \IPE\Extension\PatchesSourceCode::patchSourceCode()
+     */
+    public function patchSourceCode(Extension\BuildContext $context)
+    {
+        if ($this->php->getMajorMinorVersion() >= 703) {
+            return;
+        }
+        $fs = $this->os->getFilesystem();
+        $file = "{$context->getSourceDirectory()}/sp_php_compat.h";
+        if (!$fs->isFile($file)) {
+            return;
+        }
+        // Some builds of PHP before 7.3 (like the ones of sury) already provide zend_string_efree()
+        $definition = 'static zend_always_inline void zend_string_efree(';
+        $code = $fs->readFile($file);
+        if (strpos($code, $definition) !== false && strpos($code, '#define zend_string_efree ') === false) {
+            $fs->writeFile($file, str_replace($definition, "#define zend_string_efree ipe_zend_string_efree\n{$definition}", $code));
+        }
+    }
+
+    /**
+     * {@inheritdoc}
+     *
      * @see \IPE\Extension\ProvidesConfigureArguments::getConfigureArguments()
      */
     public function getConfigureArguments(Extension\BuildContext $context)
@@ -203,7 +227,8 @@ final class snuffleupagus extends Extension\GitHubExtension implements
      */
     protected function getSourceDependencies($version)
     {
-        return [SystemDependencies\libpcre::HANDLE];
+        // With PHP 7 configure needs libpcre (it defines HAVE_PCRE)
+        return $this->php->getMajorMinorVersion() < 800 ? [SystemDependencies\libpcre::HANDLE] : [];
     }
 
     /**
