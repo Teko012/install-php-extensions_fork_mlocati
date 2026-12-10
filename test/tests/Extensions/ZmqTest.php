@@ -14,7 +14,7 @@ final class ZmqTest extends TestCase
     const HEADER = '/tmp/ipe/ext/php_zmq_private.h';
 
     /**
-     * @param string $original
+     * @param string|null $original the content of the header (null if it doesn't exist)
      * @param string|null $expected the expected new content of the header (null if it must not change)
      *
      * @return void
@@ -22,7 +22,12 @@ final class ZmqTest extends TestCase
     private static function assertPatch($original, $expected)
     {
         $fs = M::mock(Filesystem::class);
-        $fs->shouldReceive('readFile')->once()->with(self::HEADER)->andReturn($original);
+        $fs->shouldReceive('isFile')->once()->with(self::HEADER)->andReturn($original !== null);
+        if ($original === null) {
+            $fs->shouldNotReceive('readFile');
+        } else {
+            $fs->shouldReceive('readFile')->once()->with(self::HEADER)->andReturn($original);
+        }
         if ($expected === null) {
             $fs->shouldNotReceive('writeFile');
         } else {
@@ -50,5 +55,21 @@ final class ZmqTest extends TestCase
     public function testAlreadyIncludesZmqUtils()
     {
         self::assertPatch("#include <zmq.h>\n#include <zmq_utils.h>\n", null);
+    }
+
+    /**
+     * @return void
+     */
+    public function testHeaderWithoutZmqInclude()
+    {
+        self::assertPatch("#include \"php_zmq_other.h\"\n", null);
+    }
+
+    /**
+     * @return void
+     */
+    public function testMissingHeader()
+    {
+        self::assertPatch(null, null);
     }
 }
