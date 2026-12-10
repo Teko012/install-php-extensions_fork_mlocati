@@ -48,7 +48,17 @@ foreach ($formats as $format => list($canRead, $canWrite)) {
         $file = tempnam(sys_get_temp_dir(), 'ipe');
         try {
             ob_start();
-            $saved = $write($image, $file);
+            try {
+                $saved = $write($image, $file);
+            } catch (ErrorException $x) {
+                ob_end_clean();
+                destroyImage($image);
+                // The libgd of Debian and Ubuntu doesn't write these formats anymore
+                if (preg_match('/^image' . $format . '\(\): GD2? image support has been disabled$/', $x->getMessage())) {
+                    continue;
+                }
+                throw $x;
+            }
             $output = ob_get_clean();
             destroyImage($image);
             if ($format === 'xbm' && PHP_VERSION_ID < 50600 && filesize($file) === 0) {
@@ -79,9 +89,12 @@ foreach ($formats as $format => list($canRead, $canWrite)) {
 }
 
 $otherFunctions = [
-    'imageantialias',
     'imagefttext',
 ];
+// Before PHP 7.2, imageantialias() is available only with the bundled libgd
+if (PHP_VERSION_ID >= 70200 || GD_BUNDLED) {
+    $otherFunctions[] = 'imageantialias';
+}
 
 foreach ($otherFunctions as $function) {
     if (!function_exists($function)) {

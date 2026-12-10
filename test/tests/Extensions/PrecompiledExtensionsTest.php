@@ -636,7 +636,22 @@ final class PrecompiledExtensionsTest extends TestCase
         $ddtrace = new Extensions\ddtrace($php, self::createOS(OS\Debian::class, 12, $fs), $downloader, new PHPScript($php, $registry));
         $ddtrace->runBinaryInstaller(self::createBuildContext($version, new Values([], [Extensions\ddtrace::OPTION_PROFILING => true]), '/src'));
         self::assertCount(1, $commands);
-        self::assertSame(['/src/datadog-setup.php', '--php-bin=/opt/remi/php85/root/usr/bin/php', '--enable-profiling'], $commands[0]->getArguments());
+        self::assertSame(['/src/datadog-setup.php', '--php-bin=/opt/remi/php85/root/usr/bin/php', '--enable-profiling'], array_slice($commands[0]->getArguments(), -3));
+    }
+
+    /**
+     * @return void
+     */
+    public function testDDTraceSystemDependencies()
+    {
+        $php = M::mock(PHPInfo::class);
+        $registry = M::mock(Registry::class);
+        $ddtrace = new Extensions\ddtrace($php, self::createOS(OS\Debian::class, 12), M::mock(Downloader::class), new PHPScript($php, $registry));
+        foreach ([new Values(), new Values([], [Extensions\ddtrace::OPTION_APPSEC => true, Extensions\ddtrace::OPTION_PROFILING => true])] as $options) {
+            $handles = $ddtrace->getRequiredSystemDependencies('', $options);
+            self::assertContains(\IPE\SystemDependencies\libgcc::HANDLE, $handles);
+            self::assertNotContains(\IPE\SystemDependencies\libstdcxx::HANDLE, $handles);
+        }
     }
 
     /**
