@@ -111,4 +111,55 @@ final class GdTest extends TestCase
         self::assertInstanceOf(CustomOption::class, $options[0]);
         self::assertSame(gd::OPTION_WITHOUT_AVIF, $options[0]->getName());
     }
+
+    /**
+     * @return list<array{int, string, string, string}>
+     */
+    public static function provideSourcePatches()
+    {
+        $configM4 = ['config.m4', 'AC_MSG_ERROR([freetype-config not found.])', 'FREETYPE2_DIR=/usr; FREETYPE2_CONFIG="pkg-config freetype2"'];
+        $gdC = ['gd.c', '#ifdef HAVE_GD_GET_INTERPOLATION', '#if defined(HAVE_GD_GET_INTERPOLATION) && !defined(HAVE_GD_BUNDLED)'];
+
+        return [
+            array_merge([506], $configM4),
+            array_merge([703], $configM4),
+            array_merge([800], $gdC),
+            array_merge([803], $gdC),
+        ];
+    }
+
+    /**
+     * @dataProvider provideSourcePatches
+     *
+     * @param int $phpVersion
+     * @param string $file
+     * @param string $original
+     * @param string $expected
+     *
+     * @return void
+     */
+    public function testPatchSourceCode($phpVersion, $file, $original, $expected)
+    {
+        $fs = M::mock(Filesystem::class);
+        $fs->shouldReceive('readFile')->once()->with("/src/{$file}")->andReturn("before\n  {$original}\nafter\n");
+        $fs->shouldReceive('writeFile')->once()->with("/src/{$file}", "before\n  {$expected}\nafter\n");
+        $os = M::mock(OS::class);
+        $os->shouldReceive('getFilesystem')->andReturn($fs);
+        (new gd(self::createPHP($phpVersion), $os))->patchSourceCode(self::createBuildContext('', null, '/src'));
+    }
+
+    /**
+     * @return void
+     */
+    public function testNoSourcePatches()
+    {
+        foreach ([704, 804] as $phpVersion) {
+            $fs = M::mock(Filesystem::class);
+            $fs->shouldNotReceive('readFile');
+            $fs->shouldNotReceive('writeFile');
+            $os = M::mock(OS::class);
+            $os->shouldReceive('getFilesystem')->andReturn($fs);
+            (new gd(self::createPHP($phpVersion), $os))->patchSourceCode(self::createBuildContext('', null, '/src'));
+        }
+    }
 }

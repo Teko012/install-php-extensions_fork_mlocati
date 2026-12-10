@@ -126,7 +126,7 @@ final class BundledLibrariesTest extends TestCase
     {
         $php = self::createPHP();
         self::assertPackages(['tidyhtml-libs'], ['tidyhtml-dev'], (new libtidy($php, self::createOS(OS\Alpine::class, 314), new Values()))->getSystemPackages(self::createState()));
-        self::assertPackages(['tidyhtml'], ['tidyhtml-dev'], (new libtidy($php, self::createOS(OS\Alpine::class, 315), new Values()))->getSystemPackages(self::createState()));
+        self::assertPackages(['tidyhtml-libs'], ['tidyhtml-dev'], (new libtidy($php, self::createOS(OS\Alpine::class, 315), new Values()))->getSystemPackages(self::createState()));
     }
 
     /**
@@ -330,7 +330,7 @@ final class BundledLibrariesTest extends TestCase
     public function testLibcclient()
     {
         $state = self::createState();
-        self::assertPackages(['c-client'], ['krb5-dev', 'imap-dev'], self::createLibcclient(OS\Alpine::class, 321)->getSystemPackages($state));
+        self::assertPackages(['c-client'], ['imap-dev'], self::createLibcclient(OS\Alpine::class, 321)->getSystemPackages($state));
         self::assertPackages(['libc-client2007e'], ['libkrb5-dev', 'libc-client-dev'], self::createLibcclient(OS\Debian::class, OS\Debian::BOOKWORM)->getSystemPackages($state));
         self::assertPackages(['libgssapi-krb5-2', 'sgml-base'], ['libkrb5-dev', 'libpam0g-dev'], self::createLibcclient(OS\Debian::class, OS\Debian::TRIXIE)->getSystemPackages($state));
         self::assertPackages(['libgssapi-krb5-2', 'sgml-base'], ['libkrb5-dev'], self::createLibcclient(OS\Debian::class, OS\Debian::TRIXIE, ['/usr/lib/libc-client.so.2007e', '/usr/include/c-client/utf8.h'])->getSystemPackages($state));
