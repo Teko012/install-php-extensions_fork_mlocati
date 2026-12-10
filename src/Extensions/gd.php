@@ -124,13 +124,16 @@ final class gd extends Extension implements
     public function patchSourceCode(Extension\BuildContext $context)
     {
         $phpVersion = $this->php->getMajorMinorVersion();
-        if ($phpVersion < 800 || $phpVersion > 803) {
-            return;
-        }
-        // The php_config.h of a PHP built with an external libgd (like the one of AlmaLinux) defines HAVE_GD_GET_INTERPOLATION, but before PHP 8.4 the bundled libgd doesn't have gdImageGetInterpolationMethod()
-        $file = $context->getSourceDirectory() . '/gd.c';
         $fs = $this->os->getFilesystem();
-        $fs->writeFile($file, str_replace('#ifdef HAVE_GD_GET_INTERPOLATION', '#if defined(HAVE_GD_GET_INTERPOLATION) && !defined(HAVE_GD_BUNDLED)', $fs->readFile($file)));
+        if ($phpVersion <= 703) {
+            // Debian 13 and Ubuntu 24.04 don't provide freetype-config anymore
+            $file = $context->getSourceDirectory() . '/config.m4';
+            $fs->writeFile($file, str_replace('AC_MSG_ERROR([freetype-config not found.])', 'FREETYPE2_DIR=/usr; FREETYPE2_CONFIG="pkg-config freetype2"', $fs->readFile($file)));
+        } elseif ($phpVersion <= 803 && $phpVersion >= 800) {
+            // The php_config.h of a PHP built with an external libgd (like the one of AlmaLinux) defines HAVE_GD_GET_INTERPOLATION, but before PHP 8.4 the bundled libgd doesn't have gdImageGetInterpolationMethod()
+            $file = $context->getSourceDirectory() . '/gd.c';
+            $fs->writeFile($file, str_replace('#ifdef HAVE_GD_GET_INTERPOLATION', '#if defined(HAVE_GD_GET_INTERPOLATION) && !defined(HAVE_GD_BUNDLED)', $fs->readFile($file)));
+        }
     }
 
     /**
