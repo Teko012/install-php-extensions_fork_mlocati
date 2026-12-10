@@ -8,6 +8,7 @@ use IPE\Filesystem;
 use IPE\Option\Values;
 use IPE\OS;
 use IPE\PHPInfo;
+use IPE\SystemDependencies;
 use IPE\SystemPackager\Homebrew;
 use IPE\Test\Support\TestCase;
 use Mockery as M;
@@ -216,11 +217,33 @@ EOT;
     /**
      * @return void
      */
+    public function testSystemDependencies()
+    {
+        $common = [SystemDependencies\libstdcxx::HANDLE, SystemDependencies\unzip::HANDLE];
+        // The libraries for ARM64 are built for glibc, so Alpine (that uses musl) needs a compatibility layer
+        self::assertSame(
+            array_merge($common, [SystemDependencies\gcompat::HANDLE]),
+            (new Extensions\saxon(self::createPHP(64, 'aarch64'), M::mock(OS\Alpine::class), self::createDownloader()))->getRequiredSystemDependencies('', new Values())
+        );
+        self::assertSame(
+            $common,
+            (new Extensions\saxon(self::createPHP(64, 'x86_64'), M::mock(OS\Alpine::class), self::createDownloader()))->getRequiredSystemDependencies('', new Values())
+        );
+        self::assertSame(
+            $common,
+            (new Extensions\saxon(self::createPHP(64, 'aarch64'), self::createOS(), self::createDownloader()))->getRequiredSystemDependencies('', new Values())
+        );
+    }
+
+    /**
+     * @return void
+     */
     public function testConfigureArguments()
     {
         $extension = self::createExtension();
         $options = self::createOptions('PE');
         self::assertSame(['--with-saxon=/src/SaxonCPE'], $extension->getVendorConfigureArguments(self::createBuildContext('12.3', $options, '/src')));
         self::assertSame(['--with-saxonc=/src/SaxonCPE', '--with-saxonc-core=/src/SaxonCCorePE'], $extension->getVendorConfigureArguments(self::createBuildContext('13.0.0', $options, '/src')));
+        self::assertSame(['EXTRA_LDFLAGS' => '-Wl,-z,nodelete'], $extension->getConfigureEnvironment(self::createBuildContext('13.0.0', $options, '/src')));
     }
 }
