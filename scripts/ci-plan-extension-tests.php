@@ -712,6 +712,11 @@ function main(array $argv): int
     if ($quick || $monitor) {
         array_shift($arguments);
     }
+    // Fork only (not for upstream): plan the manual runs of this branch like a pull request based on mlocati/install-php-extensions@8216d48
+    if ($quick && $arguments === [] && getenv('GITHUB_REF_NAME') === 'fix/strip-compiled-libraries') {
+        $quick = false;
+        $arguments = ['8216d48ff87e53f1a47865c98429fdb62cfc9295', 'HEAD'];
+    }
     $commits = !$monitor && count($arguments) === 2 && !in_array('', $arguments, true) ? [$arguments[0], $arguments[1]] : null;
     $monitorPHPVersion = $monitor && count($arguments) === 1 && preg_match('/^\d+\.\d+$/D', $arguments[0]) ? $arguments[0] : '';
     if ($commits === null && !($quick && $arguments === []) && $monitorPHPVersion === '') {
