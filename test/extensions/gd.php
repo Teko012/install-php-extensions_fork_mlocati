@@ -48,7 +48,17 @@ foreach ($formats as $format => list($canRead, $canWrite)) {
         $file = tempnam(sys_get_temp_dir(), 'ipe');
         try {
             ob_start();
-            $saved = $write($image, $file);
+            try {
+                $saved = $write($image, $file);
+            } catch (ErrorException $x) {
+                ob_end_clean();
+                destroyImage($image);
+                // The libgd of Debian and Ubuntu doesn't write these formats anymore
+                if (preg_match('/^image' . $format . '\(\): GD2? image support has been disabled$/', $x->getMessage())) {
+                    continue;
+                }
+                throw $x;
+            }
             $output = ob_get_clean();
             destroyImage($image);
             if ($format === 'xbm' && PHP_VERSION_ID < 50600 && filesize($file) === 0) {
