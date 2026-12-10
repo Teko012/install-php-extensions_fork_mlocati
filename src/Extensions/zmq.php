@@ -3,6 +3,7 @@
 namespace IPE\Extensions;
 
 use IPE\Extension;
+use IPE\Service\Regex;
 use IPE\SystemDependencies;
 
 /**
@@ -10,7 +11,7 @@ use IPE\SystemDependencies;
  *
  * @see https://github.com/zeromq/php-zmq
  */
-final class zmq extends Extension\GitHubExtension
+final class zmq extends Extension\GitHubExtension implements Extension\PatchesSourceCode
 {
     /**
      * @public
@@ -82,5 +83,23 @@ final class zmq extends Extension\GitHubExtension
     protected function getSourceDependencies($version)
     {
         return [SystemDependencies\libzmq::HANDLE];
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \IPE\Extension\PatchesSourceCode::patchSourceCode()
+     * @see https://github.com/zeromq/php-zmq/issues/224
+     */
+    public function patchSourceCode(Extension\BuildContext $context)
+    {
+        // libzmq 4.0 exports zmq_curve_keypair() but declares it only in zmq_utils.h (zmq.h declares it since 4.1):
+        // the configure script finds it in the library, and zmq.c calls it without its declaration
+        $fs = $this->os->getFilesystem();
+        $file = "{$context->getSourceDirectory()}/php_zmq_private.h";
+        $code = $fs->readFile($file);
+        if (strpos($code, 'zmq_utils.h') === false) {
+            $fs->writeFile($file, Regex::replace('/^#include\s*<zmq\.h>/m', "$0\n#if ZMQ_VERSION_MAJOR == 4 && ZMQ_VERSION_MINOR == 0\n# include <zmq_utils.h>\n#endif", $code, 1));
+        }
     }
 }
