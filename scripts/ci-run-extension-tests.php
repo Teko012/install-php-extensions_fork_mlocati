@@ -355,7 +355,7 @@ function runTest(string $description, TestEnvironment $environment, string $phar
         ));
         if ($rc !== 0) {
             printError('Installation failed', "{$description} ({$name})");
-            printGroup('Installation output', $output);
+            printGroup("Installation output (exit code {$rc})", $output);
 
             return RESULT_FAILED;
         }
@@ -384,10 +384,11 @@ function runTest(string $description, TestEnvironment $environment, string $phar
             if (!is_file(ROOT_DIR . "/test/extensions/{$handle}.php")) {
                 continue;
             }
-            [$rc, $output] = execute($environment, [$php, "{$testDir}/{$handle}.php"], $bindNow + ['TEST_IPE_OPTIONS' => json_encode($options, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), 'TEST_IPE_REPORT' => $report]);
+            // Otherwise the New Relic agent launches its daemon
+            [$rc, $output] = execute($environment, [$php, '-d', 'newrelic.daemon.dont_launch=3', "{$testDir}/{$handle}.php"], $bindNow + ['TEST_IPE_OPTIONS' => json_encode($options, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), 'TEST_IPE_REPORT' => $report]);
             if ($rc !== 0) {
                 printError('Test failed', count($extensions) === 1 ? "{$description} ({$name})" : "{$handle} in {$description} ({$name})");
-                printGroup('Test output', $output);
+                printGroup("Test output (exit code {$rc})", $output);
                 $result = RESULT_FAILED;
             } else {
                 printIndented($output);
