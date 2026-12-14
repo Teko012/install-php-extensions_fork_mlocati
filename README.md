@@ -186,7 +186,7 @@ Below the handles there are the Composer package names that can be used to speci
 
 | Extension | PHP 8.6 | PHP 8.5 | PHP 8.4 | PHP 8.3 | PHP 8.2 | PHP 8.1 | PHP 8.0 | PHP 7.4 | PHP 7.3 | PHP 7.2 | PHP 7.1 | PHP 7.0 | PHP 5.6 | PHP 5.5 |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| amqp[&#x24D8;](#amqp)<br><sub>php-amqp/php-amqp</sub> |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
+| amqp[&#x24D8;](#amqp)<br><sub>php-amqp/php-amqp</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | apcu<br><sub>apcu/apcu</sub> |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | apcu_bc |  |  |  |  |  |  |  | &check; | &check; | &check; | &check; | &check; |  |  |
 | ast<br><sub>nikic/php-ast</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |  |  |
@@ -320,7 +320,7 @@ Below the handles there are the Composer package names that can be used to speci
 | spx<br><sub>noisebynorthwest/php-spx</sub> |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | sqlsrv[&#x24D8;](#sqlsrv)<br><sub>microsoft/sqlsrv</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |  |  |
 | ssh2<br><sub>pecl/ssh2</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
-| statgrab[&#x24D8;](#statgrab)<br><sub>iliaal/statgrab</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; |  |  |  |  |  |  |  |
+| statgrab<br><sub>iliaal/statgrab</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; |  |  |  |  |  |  |  |
 | stomp |  |  | &check; | &check; | &check; |  |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | swoole[&#x24D8;](#swoole)<br><sub>swoole/swoole</sub> |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | sybase_ct<br><sub>php/sybase_ct</sub> |  |  |  |  |  |  |  |  |  |  |  |  | &check; | &check; |
@@ -358,7 +358,7 @@ Below the handles there are the Composer package names that can be used to speci
 | yac<br><sub>laruence/yac</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |  |  |
 | yajl_stream[&#x24D8;](#yajl_stream)<br><sub>vlydev/yajl-stream</sub> |  | &check; | &check; | &check; | &check; |  |  |  |  |  |  |  |  |  |
 | yaml<br><sub>pecl/yaml</sub> |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
-| yar<br><sub>laruence/yar</sub> |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
+| yar<br><sub>laruence/yar</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | zephir_parser | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |  |  |
 | zip<br><sub>pecl/zip<br>php/zip</sub> | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
 | zmq |  |  | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; | &check; |
@@ -501,7 +501,7 @@ Not available on:
 
 - Debian 10 to 11 (the extension is not compatible with the version of the ICU library of this system)
 - Debian 13 (the extension is not compatible with the version of the ICU library of this system)
-- Alpine 3.22 to 3.24 (the extension is not compatible with the version of the ICU library of this system)
+- Alpine 3.22 to 3.25 (the extension is not compatible with the version of the ICU library of this system)
 - Enterprise Linux 8 to 9 (the extension is not compatible with the version of the ICU library of this system)
 - Amazon Linux 2023 (the extension is not compatible with the version of the ICU library of this system)
 - Wolfi and Chainguard (the extension is not compatible with the version of the ICU library of this system)
@@ -700,7 +700,7 @@ Not available on:
 
 - Alpine 3.10 to 3.16 with PHP ZTS (the vendor doesn't publish ZTS builds for this system)
 - Alpine 3.17 with PHP ZTS (the ZTS build requires the ck library, which is not available)
-- Alpine 3.22 to 3.24 with PHP ZTS (the ZTS build requires libhiredis 1.1.0, which is not available)
+- Alpine 3.22 to 3.25 with PHP ZTS (the ZTS build requires libhiredis 1.1.0, which is not available)
 - Debian 10 to 11 with PHP ZTS (the vendor doesn't publish ZTS builds for this system)
 - Debian 12 with PHP ZTS (the ZTS build requires libhiredis 1.1.0, which is not available)
 - Amazon Linux 2023 with PHP ZTS (the ZTS build requires the ck library, which is not available)
@@ -775,13 +775,6 @@ Not available on:
 - Fedora (Microsoft doesn't publish the ODBC Driver for this system)
 - Wolfi and Chainguard (Microsoft doesn't publish the ODBC Driver for this system)
 
-### statgrab
-
-Not available on:
-
-- Alpine 3.12 to 3.16 (the extension can't be compiled with the compiler or the libraries of this system)
-- Wolfi and Chainguard (this system doesn't provide the statgrab library)
-
 ### swoole
 
 Not available on:
@@ -814,6 +807,7 @@ Not available on:
 - Debian 10 to 11 (the version of the V8 library of this system is too old)
 - Ubuntu 20.04 to 22.04 (the version of the V8 library of this system is too old)
 - Alpine 3.12 to 3.18 (the version of the V8 library of this system is too old)
+- Alpine 3.25 (the version of the V8 library of this system is too recent)
 - macOS (the version of the V8 library of this system is too recent)
 - Wolfi and Chainguard (this system doesn't provide the V8 library)
 
